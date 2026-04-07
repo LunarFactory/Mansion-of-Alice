@@ -6,6 +6,7 @@ namespace MansionOfAlice.Player
     {
         protected PlayerStateMachine stateMachine;
         protected PlayerController player;
+        protected bool isExitingState;
 
         public PlayerState(PlayerController player, PlayerStateMachine stateMachine)
         {
@@ -13,9 +14,17 @@ namespace MansionOfAlice.Player
             this.stateMachine = stateMachine;
         }
 
-        public virtual void Enter() { }
+        public virtual void Enter() 
+        { 
+            isExitingState = false;
+        }
+        
         public virtual void LogicUpdate() { }
         public virtual void PhysicsUpdate() { }
-        public virtual void Exit() { }
+        
+        public virtual void Exit() 
+        { 
+            isExitingState = true;
+        }
     }
 }

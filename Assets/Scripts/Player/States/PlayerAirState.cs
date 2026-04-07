@@ -18,6 +18,7 @@ namespace MansionOfAlice.Player
         public override void LogicUpdate()
         {
             base.LogicUpdate();
+            if (isExitingState) return;
 
             input = player.InputHandler;
 

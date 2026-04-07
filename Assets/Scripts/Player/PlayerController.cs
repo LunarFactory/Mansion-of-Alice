@@ -14,10 +14,14 @@ namespace MansionOfAlice.Player
         // public PlayerSkillState SkillState { get; private set; }
 
         public Rigidbody2D RB { get; private set; }
+        public Animator Anim { get; private set; }
+        public Collider2D Coll { get; private set; }
 
         [Header("Movement Settings")]
         public float moveSpeed = 8f;
         public float jumpForce = 16f;
+        [Tooltip("애니메이션 배속 계산을 위한 기본 이동 속도")]
+        public float baseMoveSpeed = 8f;
 
         [Header("Collision Checks")]
         public Transform groundCheck;
@@ -41,7 +45,15 @@ namespace MansionOfAlice.Player
             AirState = new PlayerAirState(this, StateMachine);
 
             RB = GetComponent<Rigidbody2D>();
+            Anim = GetComponentInChildren<Animator>();
+            Coll = GetComponent<Collider2D>();
             RB.constraints = RigidbodyConstraints2D.FreezeRotation; // 회전 방지
+
+            // 벽에 붙는 버그(마찰력) 해결을 위해 마찰이 0인 물리 매테리얼을 런타임에 적용
+            PhysicsMaterial2D noFrictionMat = new PhysicsMaterial2D("NoFriction");
+            noFrictionMat.friction = 0f;
+            noFrictionMat.bounciness = 0f;
+            Coll.sharedMaterial = noFrictionMat;
 
             if (groundCheck == null)
             {
@@ -101,7 +113,16 @@ namespace MansionOfAlice.Player
 
         public bool CheckIfGrounded()
         {
-            return Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, whatIsGround);
+            // groundCheck Transform이 엉뚱한 위치에 있을 수 있으므로 플레이어 Collider의 하단 중앙을 동적으로 계산합니다.
+            Vector2 checkPosition = Coll != null ? new Vector2(Coll.bounds.center.x, Coll.bounds.min.y) : (Vector2)groundCheck.position;
+
+            Collider2D[] colliders = Physics2D.OverlapCircleAll(checkPosition, groundCheckRadius, whatIsGround);
+            foreach (var col in colliders)
+            {
+                if (col.gameObject != this.gameObject)
+                    return true;
+            }
+            return false;
         }
 
         private void CheckFacingDirection()
